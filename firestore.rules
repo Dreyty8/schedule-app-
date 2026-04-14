@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: schedules
+    // Document ID: auto-generated
+    // Fields:
+    //   - day: string (required)
+    //   - timeSlot: string (required)
+    //   - students: list (required)
+    //   - userId: string (required)
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidSchedule(data) {
+      return data.day is string && 
+             data.timeSlot is string && 
+             data.students is list && 
+             data.userId is string;
+    }
+
+    match /schedules/{scheduleId} {
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId) && isValidSchedule(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidSchedule(request.resource.data);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+  }
+}

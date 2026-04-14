@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "ScheduleEntry": {
+      "title": "Schedule Entry",
+      "description": "A student assignment for a specific day and time slot",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string", "description": "Day of the week (Mon, Tue, etc.)" },
+        "timeSlot": { "type": "string", "description": "Time range string" },
+        "students": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "subject": { "type": "string" }
+            }
+          }
+        },
+        "userId": { "type": "string", "description": "Owner of the schedule" }
+      },
+      "required": ["day", "timeSlot", "students", "userId"]
+    }
+  },
+  "firestore": {
+    "/schedules/{scheduleId}": {
+      "schema": "ScheduleEntry",
+      "description": "Collection of schedule entries"
+    }
+  }
+}
